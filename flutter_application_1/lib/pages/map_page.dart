@@ -8,6 +8,7 @@ import 'package:flutter_application_1/pages/Main_menu.dart';
 import 'package:flutter_application_1/pages/map_build.dart';
 import 'package:flutter_application_1/models/pin.dart';
 import 'package:flutter_application_1/firestore_service.dart';
+import 'package:flutter_application_1/Authentication/auth_service.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class MapSetup extends StatefulWidget {
@@ -21,8 +22,12 @@ class _MapSetupState extends State<MapSetup> {
   // pins will now come from firestore and they will replace the hardcoded ones
   // late final means it reads once
   late final Future<List<Pin>>_pinsFuture = FirestoreService().getPins();
+
   // which pin types are showing
   final Set<String> _visibleTypes = {...kAllPinTypes};
+
+  // is the signed in user an admin? decides if the add pin button shows
+  late final Future<bool> _isAdminFuture = AuthService().isAdmin();
 
   @override
   void initState() { //https://api.flutter.dev/flutter/scheduler/SchedulerBinding/addPostFrameCallback.html 
@@ -89,57 +94,57 @@ class _MapSetupState extends State<MapSetup> {
     );
   }
 
-// short label for the type shown in the details
-String _typeLabel(String type) {
-  switch (type) {
-    case 'music':
-      return 'Live music';
-    case 'accessibility':
-      return 'Accessibility';
-    default:
-      return 'Art booth';
+  // short label for the type shown in the details
+  String _typeLabel(String type) {
+    switch (type) {
+      case 'music':
+        return 'Live music';
+      case 'accessibility':
+        return 'Accessibility';
+      default:
+        return 'Art booth';
+    }
   }
-}
 
-// 9:30 AM style time from a DateTime
-String _formatTime(DateTime time) {
-  return TimeOfDay.fromDateTime(time).format(context);
-}
+  // 9:30 AM style time from a DateTime
+  String _formatTime(DateTime time) {
+    return TimeOfDay.fromDateTime(time).format(context);
+  }
 
-// pops up the details when a pin is tapped
-void _showPinDetails(Pin pin) {
-  final textTheme = Theme.of(context).textTheme;
-  showModalBottomSheet(
-    context: context,
-    builder: (sheetContext) => SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(pin.title, style: textTheme.headlineMedium),
-            const SizedBox(height: 4),
-            Text(
-              _typeLabel(pin.type),
-              style: textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 12),
-            if (pin.description.isNotEmpty)
-              Text(pin.description, style: textTheme.bodyLarge),
-            if (pin.boothNum != null)
-              Text('Booth ${pin.boothNum}', style: textTheme.bodyLarge),
-            if (pin.startTime != null && pin.endTime != null)
+  // pops up the details when a pin is tapped
+  void _showPinDetails(Pin pin) {
+    final textTheme = Theme.of(context).textTheme;
+    showModalBottomSheet(
+      context: context,
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(pin.title, style: textTheme.headlineMedium),
+              const SizedBox(height: 4),
               Text(
-                '${_formatTime(pin.startTime!)} - ${_formatTime(pin.endTime!)}',
-                style: textTheme.bodyLarge,
+                _typeLabel(pin.type),
+                style: textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.bold),
               ),
-          ],
+              const SizedBox(height: 12),
+              if (pin.description.isNotEmpty)
+                Text(pin.description, style: textTheme.bodyLarge),
+              if (pin.boothNum != null)
+                Text('Booth ${pin.boothNum}', style: textTheme.bodyLarge),
+              if (pin.startTime != null && pin.endTime != null)
+                Text(
+                  '${_formatTime(pin.startTime!)} - ${_formatTime(pin.endTime!)}',
+                  style: textTheme.bodyLarge,
+                ),
+            ],
+          ),
         ),
       ),
-    ),
-  );
-}
+    );
+  }
 
   // row of widgets to adjust visibility
   Widget _filterBar() {
@@ -182,6 +187,18 @@ void _showPinDetails(Pin pin) {
         title: Text('Art Walk Map!', textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineLarge),
         centerTitle: true,
         actions: [
+          // only admins see the add pin button
+          FutureBuilder<bool>(
+            future: _isAdminFuture,
+            builder: (context, snapshot) {
+              if (snapshot.data != true) return const SizedBox.shrink();
+              return IconButton(
+                icon: const Icon(Icons.add_location_alt),
+                tooltip: 'Add pin',
+                onPressed: () => debugPrint('add pin tapped'), // placement mode comes next
+              );
+            },
+          ),
           IconButton(
             icon: const Icon(Icons.menu),
             tooltip: 'Menu',

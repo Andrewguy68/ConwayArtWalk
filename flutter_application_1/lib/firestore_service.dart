@@ -24,6 +24,12 @@ class FirestoreService {
     return pins;
   }
 
+  // saves a new pin and gives back the id firestore made for it
+  Future<String> addPin(Pin pin) async {
+    final doc = await db.collection('pins').add(pin.toMap());
+    return doc.id;
+  }
+
   // reads the about page info from config/about
   // if the doc is missing or cant be read, the defaults are used
   Future<AboutInfo> getAboutInfo() async {
