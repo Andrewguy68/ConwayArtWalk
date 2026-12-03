@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:latlong2/latlong.dart';
 
 // each pin is one item on the map
 // can be a booth, live music, or an accessibility point
@@ -30,6 +31,10 @@ class Pin {
   final double? showAtZoom;
   final double? hideAtZoom;
 
+  // optional rectangle for area pins, 4 corners that follow a street
+  // when it is set, the map can draw a shape instead of one pin
+  final List<LatLng>? corners;
+
   const Pin({
     // the req parts on the pin
     required this.id,
@@ -48,6 +53,8 @@ class Pin {
     // not req
     this.showAtZoom,
     this.hideAtZoom,
+
+    this.corners,
   });
 
   // https://dart.dev/language/constructors#factory-constructors
@@ -78,6 +85,12 @@ class Pin {
       // firestore numbers can come back as int or double so cast
       showAtZoom: (data['showAtZoom'] as num?)?.toDouble(),
       hideAtZoom: (data['hideAtZoom'] as num?)?.toDouble(),
+
+      // firestore stores each corner as a GeoPoint
+      corners: (data['corners'] as List?)?.map((g) {
+        final point = g as GeoPoint;
+        return LatLng(point.latitude, point.longitude);
+      }).toList(),
     );
   }
 
@@ -87,6 +100,9 @@ class Pin {
     if (hideAtZoom != null && zoom >= hideAtZoom!) return false;
     return true;
   }
+
+  // true when this pin has enough corners to draw as a shape
+  bool get hasShape => corners != null && corners!.length >= 3;
 
   // converts a pin to a map 
   Map<String, dynamic> toMap() {
@@ -106,6 +122,9 @@ class Pin {
       // zoom range, only written when it's set
       if (showAtZoom != null) 'showAtZoom': showAtZoom,
       if (hideAtZoom != null) 'hideAtZoom': hideAtZoom,
+
+      if (corners != null)
+        'corners': corners!.map((c) => GeoPoint(c.latitude, c.longitude)).toList(),
     };
   }
 }

@@ -17,7 +17,7 @@ const double kMinZoom = 17;
 const double kMaxZoom = 20;
 
 final LatLngBounds kMapBounds = LatLngBounds(
-  // SW and NE cornerz4tyo4.f.e1
+  // SW and NE corner
   LatLng(35.0885, -92.4420),
   LatLng(35.0930, -92.4385),
 );
@@ -29,6 +29,10 @@ const Set<String> kAllPinTypes = {'booth', 'music', 'accessibility'};
 // we can adjust so it works nicely
 const double kPinSizeZoomedOut = 48;
 const double kPinSizeZoomedIn = 28;
+
+// how area pins look: 'pin' is one marker and 'rectangle' draws the shape
+// pins without corners always stay a pin
+const String kAreaStyle = 'rectangle';
 	
 // map building
 class MapBuild {
@@ -38,7 +42,7 @@ class MapBuild {
     BuildContext context, {
     List<Pin> pins = const [],
     Set<String> visibleTypes = kAllPinTypes,
-    void Function (Pin pin)? onPinTap,
+    void Function(Pin pin)? onPinTap,
   }) {
     return FlutterMap(
       options: MapOptions(
@@ -53,9 +57,13 @@ class MapBuild {
           urlTemplate: kTileUrl,
           userAgentPackageName: kUserAgent,
         ),
+
         // layers draw in order, so the pins/markers will be drawn on top of the tiles
+        // areas (rectangles) draw first so the pins show on top of them
+        _AreaLayer(pins: pins, visibleTypes: visibleTypes, onPinTap: onPinTap),
+
         // pinLayer decides which pins show at the current zoom
-        _PinLayer(pins: pins, visibleTypes: visibleTypes, onPinTap: onPinTap,),
+        _PinLayer(pins: pins, visibleTypes: visibleTypes, onPinTap: onPinTap),
         RichAttributionWidget(
           attributions: [
             TextSourceAttribution('OpenStreetMap contributors'),
@@ -64,6 +72,13 @@ class MapBuild {
       ],
     );
   }
+}
+
+// pins that pass the type filter and are showing at this zoom
+List<Pin> _visiblePins(List<Pin> pins, Set<String> visibleTypes, double zoom) {
+  return pins
+      .where((pin) => visibleTypes.contains(pin.type) && pin.isVisibleAt(zoom))
+      .toList();
 }
 
 // MapCamera.of(context) makes this rebuild whenever the map moves or zooms.
@@ -80,17 +95,70 @@ class _PinLayer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final zoom = MapCamera.of(context).zoom;
     // temp, shows the zoom in the console to check the numbers
     // debugPrint('zoom: $zoom');
+    final zoom = MapCamera.of(context).zoom;
 
-    // keeps filters and zoom level
-    final shown = pins.where(
-      (pin) => visibleTypes.contains(pin.type) && pin.isVisibleAt(zoom),
-    );
+    // areas drawn as rectangles are handled by _AreaLayer, so skip them here
+    final shown = _visiblePins(pins, visibleTypes, zoom)
+        .where((pin) => !(kAreaStyle == 'rectangle' && pin.hasShape));
 
     return MarkerLayer(
       markers: shown.map((pin) => _markerFor(pin, zoom, onPinTap)).toList(),
+    );
+  }
+}
+
+// draws pins that have corners as rectangles, tapping one opens its details
+class _AreaLayer extends StatefulWidget {
+  final List<Pin> pins;
+  final Set<String> visibleTypes;
+  final void Function(Pin pin)? onPinTap;
+
+  const _AreaLayer({
+    required this.pins,
+    required this.visibleTypes,
+    this.onPinTap,
+  });
+
+  @override
+  State<_AreaLayer> createState() => _AreaLayerState();
+}
+
+class _AreaLayerState extends State<_AreaLayer> {
+  // tells us which area was tapped, the hit value is the pin id
+  final LayerHitNotifier<String> _hitNotifier = ValueNotifier(null);
+
+  @override
+  Widget build(BuildContext context) {
+    if (kAreaStyle != 'rectangle') return const SizedBox.shrink();
+
+    final zoom = MapCamera.of(context).zoom;
+    final areas = _visiblePins(widget.pins, widget.visibleTypes, zoom)
+        .where((pin) => pin.hasShape)
+        .toList();
+    if (areas.isEmpty) return const SizedBox.shrink();
+
+    return GestureDetector(
+      onTap: () {
+        final result = _hitNotifier.value;
+        if (result == null || result.hitValues.isEmpty) return;
+        final tapped = areas.where((pin) => pin.id == result.hitValues.first);
+        if (tapped.isNotEmpty) widget.onPinTap?.call(tapped.first);
+      },
+      child: PolygonLayer<String>(
+        hitNotifier: _hitNotifier,
+        polygons: [
+          for (final pin in areas)
+            Polygon<String>(
+              points: pin.corners!,
+              color: _colorFor(pin.type).withValues(alpha: 0.35),
+              borderColor: _colorFor(pin.type),
+              borderStrokeWidth: 2,
+              hitValue: pin.id,
+            ),
+        ],
+      ),
     );
   }
 }
@@ -116,7 +184,7 @@ Marker _markerFor(Pin pin, double zoom, void Function(Pin pin)? onTap) {
           color: _colorFor(pin.type),
         ),
       ),
-    )
+    ),
   );
 }
 

@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_application_1/models/pin.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:latlong2/latlong.dart';
 
 void main() {
   Pin pinWith({double? showAtZoom, double? hideAtZoom}) => Pin(
@@ -109,4 +110,29 @@ void main() {
       expect(map['hideAtZoom'], 18.0);
     });
   });
+
+      test('corners round trip through toMap and fromMap', () {
+      final pin = Pin(
+        id: 'a',
+        type: 'booth',
+        title: 't',
+        description: 'd',
+        lat: 35.09075,
+        long: -92.43975,
+        corners: [
+          LatLng(35.0910, -92.4400),
+          LatLng(35.0910, -92.4395),
+          LatLng(35.0905, -92.4395),
+          LatLng(35.0905, -92.4400),
+        ],
+      );
+      final copy = Pin.fromMap('a', pin.toMap());
+      expect(copy.hasShape, isTrue);
+      expect(copy.corners!.length, 4);
+      expect(copy.corners!.first.latitude, 35.0910);
+    });
+
+    test('a pin without corners has no shape', () {
+      expect(pinWith().hasShape, isFalse);
+    });
 }
