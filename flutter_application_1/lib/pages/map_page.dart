@@ -10,6 +10,8 @@ import 'package:flutter_application_1/models/pin.dart';
 import 'package:flutter_application_1/firestore_service.dart';
 import 'package:flutter_application_1/Authentication/auth_service.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_application_1/pages/add_pin.dart';
 
 class MapSetup extends StatefulWidget {
   const MapSetup({super.key});
@@ -20,8 +22,8 @@ class MapSetup extends StatefulWidget {
 
 class _MapSetupState extends State<MapSetup> {
   // pins will now come from firestore and they will replace the hardcoded ones
-  // late final means it reads once
-  late final Future<List<Pin>>_pinsFuture = FirestoreService().getPins();
+  // not final so it can read again after a new pin is saved
+  late Future<List<Pin>> _pinsFuture = FirestoreService().getPins();
 
   // which pin types are showing
   final Set<String> _visibleTypes = {...kAllPinTypes};
@@ -29,12 +31,25 @@ class _MapSetupState extends State<MapSetup> {
   // is the signed in user an admin? decides if the add pin button shows
   late final Future<bool> _isAdminFuture = AuthService().isAdmin();
 
+  // lets us read the center of the map when an admin places a pin
+  final MapController _mapController = MapController();
+
+  // true while an admin is choosing where a new pin goes
+  bool _placing = false;
+
   @override
-  void initState() { //https://api.flutter.dev/flutter/scheduler/SchedulerBinding/addPostFrameCallback.html 
+  // https://api.flutter.dev/flutter/scheduler/SchedulerBinding/addPostFrameCallback.html 
+  void initState() { 
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _showSurvey();
     });
+  }
+
+  @override
+  void dispose() {
+    _mapController.dispose();
+    super.dispose();
   }
 
   // Opens a popup containing the navigation buttons.
@@ -89,6 +104,85 @@ class _MapSetupState extends State<MapSetup> {
             child: Text('Close', style: Theme.of(context).textTheme.bodyLarge,),
           ),
           
+        ],
+      ),
+    );
+  }
+
+  void _startPlacing() => setState(() => _placing = true);
+
+  void _cancelPlacing() => setState(() => _placing = false);
+
+  // the crosshair is always at the center of the map, so that is the spot
+  Future<void> _confirmPlacing() async {
+    final center = _mapController.camera.center;
+    setState(() => _placing = false);
+
+    // the form hands back the new pin, or null if it was cancelled
+    final pin = await showModalBottomSheet<Pin>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => AddPinForm(lat: center.latitude, long: center.longitude),
+    );
+    if (pin == null || !mounted) return;
+
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await FirestoreService().addPin(pin);
+      // read the pins again so the new one shows up with its real id
+      setState(() {
+        _pinsFuture = FirestoreService().getPins();
+      });
+      messenger.showSnackBar(const SnackBar(content: Text('Pin added.')));
+    } catch (e) {
+      debugPrint('Could not save pin: $e');
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Could not save the pin. Please try again.')),
+      );
+    }
+  }
+
+  // shown at the top while an admin is placing a pin
+  Widget _placementBanner() {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Move the map so the dot is where the pin goes. Zoom in for a more exact spot.',
+                style: Theme.of(context).textTheme.bodyLarge,
+              ),
+            ),
+            TextButton(
+              onPressed: _cancelPlacing,
+              child: Text('Cancel', style: Theme.of(context).textTheme.bodyLarge),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // fixed in the middle of the screen, the dot is the exact spot
+  Widget _crosshair() {
+    const pinSize = 40.0;
+    return IgnorePointer(
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          // the pin is moved up so its tip is on the dot
+          Transform.translate(
+            offset: const Offset(0, -pinSize / 2),
+            child: const Icon(Icons.location_pin, size: pinSize, color: Colors.red),
+          ),
+          Container(
+            width: 8,
+            height: 8,
+            decoration: const BoxDecoration(color: Colors.black, shape: BoxShape.circle),
+          ),
         ],
       ),
     );
@@ -187,15 +281,15 @@ class _MapSetupState extends State<MapSetup> {
         title: Text('Art Walk Map!', textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineLarge),
         centerTitle: true,
         actions: [
-          // only admins see the add pin button
+          // only admins see the add pin button, and not while placing a pin
           FutureBuilder<bool>(
             future: _isAdminFuture,
             builder: (context, snapshot) {
-              if (snapshot.data != true) return const SizedBox.shrink();
+              if (snapshot.data != true || _placing) return const SizedBox.shrink();
               return IconButton(
                 icon: const Icon(Icons.add_location_alt),
                 tooltip: 'Add pin',
-                onPressed: () => debugPrint('add pin tapped'), // placement mode comes next
+                onPressed: _startPlacing,
               );
             },
           ),
@@ -218,19 +312,47 @@ class _MapSetupState extends State<MapSetup> {
           return Stack(
             fit: StackFit.expand,
             children: [
-              // add to show the details too
-              MapBuild().build(context, pins: pins, visibleTypes: _visibleTypes, onPinTap: _showPinDetails),
-              Positioned(top: 8, left: 8, right: 8, child: _filterBar()),
+              MapBuild().build(
+                context,
+                pins: pins,
+                visibleTypes: _visibleTypes,
+                // pins can't be tapped while an admin is placing a new one
+                onPinTap: _placing ? null : _showPinDetails,
+                mapController: _mapController,
+              ),
+              Positioned(
+                top: 8,
+                left: 8,
+                right: 8,
+                child: _placing ? _placementBanner() : _filterBar(),
+              ),
+              // the crosshair and the confirm button only show while placing a pin
+              if (_placing) _crosshair(),
+              if (_placing)
+                Positioned(
+                  bottom: 24,
+                  left: 0,
+                  right: 0,
+                  child: Center(
+                    child: FilledButton.icon(
+                      onPressed: _confirmPlacing,
+                      icon: const Icon(Icons.check),
+                      label: Text('Place pin here', style: Theme.of(context).textTheme.bodyLarge),
+                    ),
+                  ),
+                ),
             ],
           );
         },
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _showSurvey,
-        tooltip: 'Please take our survey!',
-        backgroundColor: Theme.of(context).colorScheme.primary,
-        child: const Icon(Icons.question_answer),
-      ),
+      floatingActionButton: _placing
+          ? null
+          : FloatingActionButton(
+              onPressed: _showSurvey,
+              tooltip: 'Please take our survey!',
+              backgroundColor: Theme.of(context).colorScheme.primary,
+              child: const Icon(Icons.question_answer),
+            ),
     );
   }
 }

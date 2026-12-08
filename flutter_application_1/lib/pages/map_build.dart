@@ -33,6 +33,9 @@ const double kPinSizeZoomedIn = 28;
 // how area pins look: 'pin' is one marker and 'rectangle' draws the shape
 // pins without corners always stay a pin
 const String kAreaStyle = 'rectangle';
+
+// the add pin form uses it for "zoomed out" and "zoomed in"
+const double kDetailZoom = 19;
 	
 // map building
 class MapBuild {
@@ -43,8 +46,10 @@ class MapBuild {
     List<Pin> pins = const [],
     Set<String> visibleTypes = kAllPinTypes,
     void Function(Pin pin)? onPinTap,
+    MapController? mapController,
   }) {
     return FlutterMap(
+      mapController: mapController,
       options: MapOptions(
         initialCenter: kMapCenter,
         initialZoom: kInitialZoom,
