@@ -61,7 +61,7 @@ class MyApp extends StatelessWidget {
         title: 'Conway Art Walk!',
         theme: ThemeData(
           colorScheme: colorScheme,
-          textTheme: textTheme,
+          textTheme: textTheme, 
           useMaterial3: true,
         ),
         home: const MainMenu(),

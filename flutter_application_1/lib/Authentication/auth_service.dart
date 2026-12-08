@@ -58,8 +58,6 @@ class AuthService {
     final user = _auth.currentUser;
     if (user == null || user.isAnonymous) {
 
-      // temporary debug line, remove once the admin check is confirmed
-      debugPrint('isAdmin: no real account (email: ${user?.email}, anonymous: ${user?.isAnonymous})');
       return false;
     }
 
