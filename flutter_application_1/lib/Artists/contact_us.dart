@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/Artists/artist_menu.dart';
 
 class ContactPage extends StatefulWidget {
   const ContactPage({super.key});
@@ -8,28 +9,6 @@ class ContactPage extends StatefulWidget {
 }
 
 class _ContactPageState extends State<ContactPage> {
-  void _showArtistMenu() {
-    showDialog(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text('Menu', style: Theme.of(context).textTheme.headlineMedium, textAlign: TextAlign.center),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Close'),
-          ),
-        ],
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -44,7 +23,7 @@ class _ContactPageState extends State<ContactPage> {
           IconButton(
             icon: const Icon(Icons.menu),
             tooltip: 'Menu',
-            onPressed: _showArtistMenu,
+            onPressed: () => showArtistMenu(context),
           ),
         ],
       ),

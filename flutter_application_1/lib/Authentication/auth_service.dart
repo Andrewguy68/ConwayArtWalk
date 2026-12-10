@@ -1,8 +1,13 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/foundation.dart';
 
 //This Has been reused from my previous project (Hang out) which I have modified.
+enum AuthRole { admin, artist }  // added an enum for user roles, admin and artist
+
+class ArtistNotApprovedException implements Exception {
+  const ArtistNotApprovedException();
+}
+
 class AuthService {
   final _auth = FirebaseAuth.instance;
   final _db = FirebaseFirestore.instance;
@@ -29,6 +34,12 @@ class AuthService {
       password: password, 
     );
     final user = cred.user!;
+
+    if (!await isApprovedArtist(user)) { // check if the user is an approved artist
+      await _auth.signOut();
+      throw const ArtistNotApprovedException();
+    }
+
     try {
       await _db.collection('users').doc(user.uid).set({
         'email': toEmail(email),
@@ -53,24 +64,40 @@ class AuthService {
 
   Future<void> logOut() => _auth.signOut();
 
-  // true when the signed in user has the admin custom claim
-  Future<bool> isAdmin() async {
-    final user = _auth.currentUser;
-    if (user == null || user.isAnonymous) {
+  Future<AuthRole?> resolveRole(User user) async {
+    if (user.isAnonymous) return null;
 
-      return false;
-    }
-
-    // true = refresh first
     final token = await user.getIdTokenResult(true);
-    
-    // temporary debug line, remove once the admin check is confirmed
-    debugPrint('isAdmin: ${user.email} claims: ${token.claims}');
+    if (token.claims?['admin'] == true) return AuthRole.admin; // check if the user is an admin
+    if (await isApprovedArtist(user)) return AuthRole.artist;
+    return null;
+  }
+
+  Future<bool> isAdmin({User? user}) async {
+    final signedInUser = user ?? _auth.currentUser;
+    if (signedInUser == null || signedInUser.isAnonymous) return false;
+
+    final token = await signedInUser.getIdTokenResult(true);
     return token.claims?['admin'] == true;
+  }
+
+  Future<bool> isApprovedArtist(User user) async {
+    final email = user.email;
+    if (user.isAnonymous || email == null) return false;
+
+    final approvedEmail = toEmail(email);
+    final approval = await _db
+        .collection('approved_artists')
+        .doc(approvedEmail)
+        .get();
+    return approval.exists;
   }
 }
 
 String authErrorMessage(Object error) {
+  if (error is ArtistNotApprovedException) {
+    return 'This email is not approved for an artist account.';  //extra error message for unapproved artist accounts
+  }
   if (error is FirebaseAuthException) {
     switch (error.code) {
       case 'email-already-in-use':

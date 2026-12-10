@@ -32,6 +32,16 @@ service cloud.firestore {
                     && request.resource.data.email is string
                     && request.resource.data.createdAt == request.time;
     }
+
+    // Each approved artist can check only their own lower-case email document.
+    // Admins manage the allowlist; artists cannot add or change approvals.
+    match /approved_artists/{email} {
+      allow get: if isAdmin()
+                 || (request.auth != null
+                     && request.auth.token.email == email);
+      allow list: if isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
   }
 }
 
