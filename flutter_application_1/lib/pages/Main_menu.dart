@@ -7,7 +7,6 @@ import 'package:flutter_application_1/pages/map_page.dart';
 import 'package:flutter_application_1/auth_gate.dart';
 import 'package:flutter_application_1/Authentication/auth_scope.dart';
 import 'package:flutter_application_1/Authentication/auth_service.dart';
-import 'package:flutter_application_1/pages/stamp_page.dart';
 import 'package:firebase_auth/firebase_auth.dart' show User;
 import 'package:flutter_application_1/Artists/artist_home.dart';
 
@@ -216,7 +215,6 @@ class _MainMenuState extends State<MainMenu> {
             ),
             NavStart().buildNavButton(context, 'Event List!', EventPage(), Icons.abc, colorScheme: Scheme.secondary,),
             NavStart().buildNavButton(context,'About Page!',AboutPage(),Icons.abc, colorScheme: Scheme.tertiary, ),
-            NavStart().buildNavButton(context,'Stamps!',StampPage(),Icons.abc,colorScheme: Scheme.secondary,),
           ],
         ),
       ),
