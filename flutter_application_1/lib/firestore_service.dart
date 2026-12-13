@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_application_1/models/pin.dart';
 import 'package:flutter_application_1/models/about_info.dart';
+import 'package:flutter_application_1/models/artist_request.dart';
 
 // reading from firestore will happen here
 // our screens will use this instead of firestore directly
@@ -48,5 +49,45 @@ class FirestoreService {
       debugPrint('Could not load about info: $e');
       return AboutInfo.defaults;
     }
+  }
+
+  // pending artist requests, newest first, updates live
+  Stream<List<ArtistRequest>> pendingArtistRequests() {
+    return db
+        .collection('artist_requests')
+        .where('status', isEqualTo: 'pending')
+        .snapshots()
+        .map((snapshot) {
+      final requests = snapshot.docs
+          .map((doc) => ArtistRequest.fromMap(doc.id, doc.data()))
+          .toList();
+      // sorted here so the query doesn't need a custom index
+      requests.sort((a, b) =>
+          (b.requestedAt ?? DateTime(0)).compareTo(a.requestedAt ?? DateTime(0)));
+      return requests;
+    });
+  }
+
+  // approves an artist: adds them to approved_artists and marks the request
+  Future<void> approveArtist(String email, {String? approvedBy}) async {
+    final batch = db.batch();
+        batch.set(
+      db.collection('approved_artists').doc(email),
+      {
+        'approvedAt': FieldValue.serverTimestamp(),
+        if (approvedBy != null) 'approvedBy': approvedBy,
+      },
+      SetOptions(merge: true),
+    );
+    batch.update(
+      db.collection('artist_requests').doc(email),
+      {'status': 'approved'},
+    );
+    await batch.commit();
+  }
+
+  // denies a request, it stays on record so it doesn't come back as pending
+  Future<void> denyArtist(String email) async {
+    await db.collection('artist_requests').doc(email).update({'status': 'denied'});
   }
 }

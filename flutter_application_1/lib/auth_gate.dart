@@ -46,6 +46,7 @@ class _AuthGateState extends State<AuthGate> {
         return;
       }
       try {
+        await AuthScope.of(context).requestArtistAccess(user);
         await AuthScope.of(context).logOut();
       } catch (error) {
         if (mounted) {
