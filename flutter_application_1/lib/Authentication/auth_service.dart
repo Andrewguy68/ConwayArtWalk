@@ -143,7 +143,11 @@ String authErrorMessage(Object error) {
       case 'operation-not-allowed':
         return 'Email/password sign-in is not enabled for this project.';
       default:
-        return 'Authentication failed. Please try again.';
+        // the phone couldn't verify Google's certificate, usually a network that filters secure traffic
+        if (error.message?.contains('CertPathValidatorException') == true) {
+          return 'Your network is blocking a secure connection. Try mobile data or a different Wi-Fi network.';
+        }
+      return 'Authentication failed. Please try again.';
     }
   }
   if (error is FirebaseException) {
