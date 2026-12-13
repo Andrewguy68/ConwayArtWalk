@@ -56,7 +56,6 @@ class _MapSetupState extends State<MapSetup> {
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text('Menu', style: Theme.of(context).textTheme.headlineMedium, textAlign: TextAlign.center),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -276,8 +275,6 @@ class _MapSetupState extends State<MapSetup> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Art Walk Map!', textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineLarge),
-        centerTitle: true,
         actions: [
           // only admins see the add pin button, and not while placing a pin
           FutureBuilder<bool>(

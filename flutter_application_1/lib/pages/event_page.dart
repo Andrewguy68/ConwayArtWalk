@@ -17,7 +17,6 @@ class _EventPageState extends State<EventPage> {
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text('Menu', style: Theme.of(context).textTheme.headlineMedium, textAlign: TextAlign.center),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -100,8 +99,17 @@ class _EventPageState extends State<EventPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Events!', textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineLarge),
+        title: Text('Events', textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineLarge),
         centerTitle: true,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          tooltip: 'Back to menu',
+          onPressed: () {
+            Navigator.of(context).pushReplacement(
+              MaterialPageRoute<void>(builder: (_) => const MainMenu()),
+            );
+          },
+        ),
         actions: [
           IconButton(
             icon: const Icon(Icons.menu),
@@ -131,16 +139,6 @@ class _EventPageState extends State<EventPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Center(child: Image.asset('assets/ArtWalkLogo-Dark.png', height: 160)),
-                  Center(
-                    child: Text(
-                      'Schedule of Events',
-                      style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                        fontSize: 28,
-                        fontWeight: FontWeight.normal,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
 
                   _section('Simon Park', const Color(0xFF627d4e)),
                   _venue('Kris Allen Stage'),

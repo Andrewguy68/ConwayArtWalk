@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_application_1/Artists/artist_menu.dart';
 import 'package:flutter_application_1/Artists/manage_profile.dart';
 import 'package:flutter_application_1/Artists/contact_us.dart';
+import 'package:flutter_application_1/Artists/artist_button_style.dart';
+import 'package:flutter_application_1/models/color_scheme.dart';
 import 'package:flutter_application_1/Authentication/auth_scope.dart';
 import 'package:flutter_application_1/Authentication/auth_service.dart';
 import 'package:flutter_application_1/pages/Main_menu.dart';
@@ -29,7 +31,8 @@ class _ArtistPageState extends State<ArtistPage> {
         : AuthScope.of(context).resolveRole(user);
   }
 
-  void _signOutUnauthorizedUser() {  // allows admin users to access the artist page, but signs out any other unauthorized users
+  void _signOutUnauthorizedUser() {
+    // allows admin users to access the artist page, but signs out any other unauthorized users
     if (_signOutRequested) return;
     _signOutRequested = true;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -99,19 +102,14 @@ class _ArtistPageState extends State<ArtistPage> {
           );
         }
 
-        return PopScope<void>( // prevents the user from navigating back to the main menu using the back button
+        return PopScope<void>(
+          // prevents the user from navigating back to the main menu using the back button
           canPop: false,
           onPopInvokedWithResult: (didPop, result) {
             if (!didPop) returnToMainMenu(context);
           },
           child: Scaffold(
             appBar: AppBar(
-              title: Text(
-                'Profile Management',
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.headlineLarge,
-              ),
-              centerTitle: true,
               actions: [
                 IconButton(
                   icon: const Icon(Icons.menu),
@@ -138,10 +136,7 @@ class _ArtistPageState extends State<ArtistPage> {
                   ),
                   const SizedBox(height: 24),
                   ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Theme.of(context).colorScheme.primary,
-                      foregroundColor: Theme.of(context).colorScheme.onPrimary,
-                    ),
+                    style: artistButtonStyle(context, Scheme.primary),
                     onPressed: () {
                       // Navigate to the profile management page
                       Navigator.push(
@@ -151,16 +146,21 @@ class _ArtistPageState extends State<ArtistPage> {
                         ),
                       );
                     },
-                    child: const Text('Manage Profile'),
+                    child: Row(
+                      spacing: 10,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.manage_accounts),
+                        Text(
+                          'Manage Profile',
+                          style: Theme.of(context).textTheme.bodyLarge,
+                        ),
+                      ],
+                    ),
                   ),
                   const SizedBox(height: 24),
                   ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Theme.of(context).colorScheme.secondary,
-                      foregroundColor: Theme.of(context)
-                          .colorScheme
-                          .onSecondary,
-                    ),
+                    style: artistButtonStyle(context, Scheme.secondary),
                     onPressed: () {
                       // Navigate to the event page
                       Navigator.push(
@@ -170,7 +170,17 @@ class _ArtistPageState extends State<ArtistPage> {
                         ),
                       );
                     },
-                    child: const Text('Contact Us'),
+                    child: Row(
+                      spacing: 10,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.contact_support),
+                        Text(
+                          'Contact Us',
+                          style: Theme.of(context).textTheme.bodyLarge,
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),

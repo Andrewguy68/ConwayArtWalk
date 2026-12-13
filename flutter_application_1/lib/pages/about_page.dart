@@ -20,7 +20,6 @@ class _AboutPageState extends State<AboutPage> {
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text('Menu', style: Theme.of(context).textTheme.headlineMedium, textAlign: TextAlign.center),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -151,8 +150,17 @@ class _AboutPageState extends State<AboutPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('About!', textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineLarge),
+        title: Text('About Us', textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineLarge),
         centerTitle: true,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          tooltip: 'Back to menu',
+          onPressed: () {
+            Navigator.of(context).pushReplacement(
+              MaterialPageRoute<void>(builder: (_) => const MainMenu()),
+            );
+          },
+        ),
         actions: [
           IconButton(
             icon: const Icon(Icons.menu),
@@ -182,11 +190,6 @@ class _AboutPageState extends State<AboutPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Center(child: Image.asset('assets/ArtWalkLogo-Dark.png', height: 160)),
-                  Center(
-                    child: Text(
-                      'About the Conway Art Walk!', style: Theme.of(context).textTheme.headlineMedium?.copyWith(color: Colors.white), textAlign: TextAlign.center,
-                    ),
-                  ),
 
                   // shows the defaults right away, then the firestore info once it loads
                   FutureBuilder<AboutInfo>(

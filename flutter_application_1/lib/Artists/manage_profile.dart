@@ -13,12 +13,6 @@ class _ProfileManagementPageState extends State<ProfileManagementPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          'Artist Page',
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.headlineLarge,
-        ),
-        centerTitle: true,
         actions: [
           IconButton(
             icon: const Icon(Icons.menu),
