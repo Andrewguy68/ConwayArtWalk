@@ -30,6 +30,11 @@ class FirestoreService {
     return doc.id;
   }
 
+  // removes a pin, the rules only let admins do this
+  Future<void> deletePin(String id) async {
+    await db.collection('pins').doc(id).delete();
+  }
+
   // reads the about page info from config/about
   // if the doc is missing or cant be read, the defaults are used
   Future<AboutInfo> getAboutInfo() async {

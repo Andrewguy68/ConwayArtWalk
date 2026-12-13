@@ -203,9 +203,14 @@ class _MapSetupState extends State<MapSetup> {
   }
 
   // pops up the details when a pin is tapped
-  void _showPinDetails(Pin pin) {
+    // pops up the details when a pin is tapped
+  Future<void> _showPinDetails(Pin pin) async {
     final textTheme = Theme.of(context).textTheme;
-    showModalBottomSheet(
+    // only admins get the remove button
+    final isAdmin = await _isAdminFuture;
+    if (!mounted) return;
+
+    final result = await showModalBottomSheet<String>(
       context: context,
       builder: (sheetContext) => SafeArea(
         child: Padding(
@@ -230,11 +235,73 @@ class _MapSetupState extends State<MapSetup> {
                   '${_formatTime(pin.startTime!)} - ${_formatTime(pin.endTime!)}',
                   style: textTheme.bodyLarge,
                 ),
+              // admins only
+              if (isAdmin) ...[
+                const SizedBox(height: 16),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton.icon(
+                    onPressed: () => Navigator.pop(sheetContext, 'remove'),
+                    icon: const Icon(Icons.delete_outline),
+                    label: Text('Remove pin', style: textTheme.bodyLarge),
+                    style: TextButton.styleFrom(
+                      foregroundColor: Theme.of(sheetContext).colorScheme.error,
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
         ),
       ),
     );
+
+    // the sheet is closed, so ask before removing
+    if (result == 'remove' && mounted) await _confirmRemovePin(pin);
+  }
+
+  // asks first, because removing a pin can't be undone
+  Future<void> _confirmRemovePin(Pin pin) async {
+    final textTheme = Theme.of(context).textTheme;
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text('Remove this pin?', style: textTheme.headlineMedium),
+        content: Text(
+          '"${pin.title}" will be removed for everyone. This can\'t be undone.',
+          style: textTheme.bodyLarge,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text('Cancel', style: textTheme.bodyLarge),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            style: TextButton.styleFrom(
+              foregroundColor: Theme.of(dialogContext).colorScheme.error,
+            ),
+            child: Text('Remove', style: textTheme.bodyLarge),
+          ),
+        ],
+      ),
+    );
+    if (sure != true || !mounted) return;
+
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await FirestoreService().deletePin(pin.id);
+      // read the pins again so the removed one goes away
+      setState(() {
+        _pinsFuture = FirestoreService().getPins();
+      });
+      messenger.showSnackBar(const SnackBar(content: Text('Pin removed.')));
+    } catch (e) {
+      debugPrint('Could not remove pin: $e');
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Could not remove the pin. Please try again.')),
+      );
+    }
   }
 
   // row of widgets to adjust visibility
