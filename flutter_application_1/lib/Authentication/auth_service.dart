@@ -119,8 +119,8 @@ String authErrorMessage(Object error) {
       case 'operation-not-allowed':
         return 'Email/password sign-in is not enabled for this project.';
       default:
-        return 'Authentication failed. Please try again.';
-    }
+        return 'Authentication failed (${error.code}:${error.message}). Please try again.';
+  }
   }
   if (error is FirebaseException) {
     return 'Could not reach the server. Please try again.';
