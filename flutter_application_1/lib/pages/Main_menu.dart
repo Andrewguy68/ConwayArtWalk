@@ -9,6 +9,7 @@ import 'package:flutter_application_1/Authentication/auth_scope.dart';
 import 'package:flutter_application_1/Authentication/auth_service.dart';
 import 'package:firebase_auth/firebase_auth.dart' show User;
 import 'package:flutter_application_1/Artists/artist_home.dart';
+import 'package:flutter_application_1/Widgets/app_title.dart';
 
 class MainMenu extends StatefulWidget {
   //sets up the main menu page!
@@ -172,11 +173,7 @@ class _MainMenuState extends State<MainMenu> {
     return Scaffold(
       appBar: AppBar(
         actions: [_accountAction(primary, iconColor)],
-        title: Text(
-          'Main Menu!',
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.headlineLarge,
-        ),
+        title: const AppTitle(),
         centerTitle: true,
       ),
 

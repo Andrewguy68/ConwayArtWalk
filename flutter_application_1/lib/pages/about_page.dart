@@ -7,6 +7,7 @@ import 'package:flutter_application_1/pages/Main_menu.dart';
 import 'package:flutter_application_1/models/about_info.dart';
 import 'package:flutter_application_1/firestore_service.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:flutter_application_1/Widgets/app_title.dart';
 
 class AboutPage extends StatefulWidget {
   const AboutPage({super.key});
@@ -150,7 +151,7 @@ class _AboutPageState extends State<AboutPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('About Us', textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineLarge),
+        title: const AppTitle(),
         centerTitle: true,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
@@ -176,7 +177,7 @@ class _AboutPageState extends State<AboutPage> {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Color(0xFF1d1abc),
+              Color(0xFF3F51E0),
               Color(0xFF63a6f2),
             ],
           ),
