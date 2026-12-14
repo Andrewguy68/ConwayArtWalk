@@ -128,7 +128,7 @@ class _EventPageState extends State<EventPage> {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Color(0xFF1d1abc),
+              Color(0xFF3F51E0),
               Color(0xFF63a6f2),
             ],
           ),
