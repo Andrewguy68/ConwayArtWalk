@@ -150,6 +150,18 @@ class _EventPageState extends State<EventPage> {
                   _venue('Arnold Innovations Center'),
                   _event('Exhibiting Artists\' Booths'),
                   _event('Cardboard Gingerbread Houses'),
+
+                  _section('Market Events', const Color(0xFFee5033)),
+                  _venue('Oak Street and Chestnut Stree'),
+                  _event('Exhibiting Artists\' Booths'),
+                  _event('Leah Cat Face Painting and *Free* Face Gems'),
+                  _venue('Electric Alley'),
+                  _event('Fiddlin\' Mike', time: '5:00 - 6:00'),
+                  _event('Vinyl Vibe', time: '6:00 - 8:00'),
+                  _venue('Creative Cove'),
+                  _event('Dalton Linn Photo Booth'),
+                  _event('Crystal Bridges Mobile Art Lab'),
+
                 ],
               ),
             ),
