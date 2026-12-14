@@ -321,7 +321,7 @@ class _MapSetupState extends State<MapSetup> {
       children: [
         for (final entry in labels.entries)
           FilterChip(
-            label: Text(entry.value, style: Theme.of(context).textTheme.bodyLarge),
+            label: Text(entry.value, style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: Colors.white)),
             backgroundColor: labelColors[entry.key],
             selectedColor: labelColors[entry.key],
             selected: _visibleTypes.contains(entry.key),
