@@ -3,11 +3,36 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_application_1/models/pin.dart';
 import 'package:flutter_application_1/models/about_info.dart';
 import 'package:flutter_application_1/models/artist_request.dart';
+import 'package:flutter_application_1/models/art_walk_event.dart';
 
 // reading from firestore will happen here
 // our screens will use this instead of firestore directly
 class FirestoreService {
   final FirebaseFirestore db = FirebaseFirestore.instance;
+
+  Future<List<ArtWalkEvent>> getEvents() async {
+    final doc = await db.collection('config').doc('event_schedule').get();
+    if (!doc.exists) return ArtWalkEvent.defaults;
+
+    final events = doc.data()?['events'];
+    if (events is! List) {
+      throw const FormatException(
+        'The event schedule is not in a valid format.',
+      );
+    }
+    return events.map((event) {
+      if (event is! Map<String, dynamic>) {
+        throw const FormatException('An event is not in a valid format.');
+      }
+      return ArtWalkEvent.fromMap(event);
+    }).toList();
+  }
+
+  Future<void> saveEvents(List<ArtWalkEvent> events) async {
+    await db.collection('config').doc('event_schedule').set({
+      'events': events.map((event) => event.toMap()).toList(),
+    });
+  }
 
   // reads every doc in the pins 
   Future<List<Pin>> getPins() async {

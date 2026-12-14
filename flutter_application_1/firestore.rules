@@ -14,6 +14,12 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // The event schedule is public, but only admins can edit it.
+    match /config/event_schedule {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
     // unique visitor counter, one doc per anonymous user
     match /visitors/{uid} {
       allow create: if request.auth != null
