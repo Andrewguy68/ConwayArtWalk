@@ -4,6 +4,7 @@ import 'package:flutter_application_1/Widgets/button_setup.dart';
 import 'package:flutter_application_1/pages/about_page.dart';
 import 'package:flutter_application_1/pages/Main_menu.dart';
 import 'package:flutter_application_1/models/color_scheme.dart';
+import 'package:flutter_application_1/Widgets/app_title.dart';
 
 class EventPage extends StatefulWidget {
   const EventPage({super.key});
@@ -99,7 +100,7 @@ class _EventPageState extends State<EventPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Events', textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineLarge),
+        title: const AppTitle(),
         centerTitle: true,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),

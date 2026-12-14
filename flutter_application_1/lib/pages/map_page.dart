@@ -11,6 +11,7 @@ import 'package:flutter_application_1/Authentication/auth_service.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_application_1/pages/add_pin.dart';
+import 'package:flutter_application_1/Widgets/app_title.dart';
 
 class MapSetup extends StatefulWidget {
   const MapSetup({super.key});
@@ -342,6 +343,8 @@ class _MapSetupState extends State<MapSetup> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        title: const AppTitle(),
+        centerTitle: true,
         actions: [
           // only admins see the add pin button, and not while placing a pin
           FutureBuilder<bool>(
