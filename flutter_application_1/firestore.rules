@@ -42,6 +42,24 @@ service cloud.firestore {
       allow list: if isAdmin();
       allow create, update, delete: if isAdmin();
     }
+
+        // people who signed up as artists leave a request here for admins to review
+    match /artist_requests/{email} {
+      // a person can only create their own request, as pending, with exactly these fields
+      allow create: if request.auth != null
+                    && request.auth.token.email == email
+                    && request.resource.data.keys().hasOnly(['email', 'requestedAt', 'status'])
+                    && request.resource.data.keys().hasAll(['email', 'requestedAt', 'status'])
+                    && request.resource.data.email == email
+                    && request.resource.data.status == 'pending'
+                    && request.resource.data.requestedAt == request.time;
+      // a person can check their own request, admins can read and list all of them
+      allow get: if isAdmin()
+                 || (request.auth != null && request.auth.token.email == email);
+      allow list: if isAdmin();
+      // only admins can approve, deny or remove
+      allow update, delete: if isAdmin();
+    }
   }
 }
 

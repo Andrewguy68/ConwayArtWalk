@@ -6,6 +6,7 @@ import 'package:flutter_application_1/Artists/artist_button_style.dart';
 import 'package:flutter_application_1/models/color_scheme.dart';
 import 'package:flutter_application_1/Authentication/auth_scope.dart';
 import 'package:flutter_application_1/Authentication/auth_service.dart';
+import 'package:flutter_application_1/Admins/artist_requests_page.dart';
 
 void showArtistMenu(BuildContext context) {
   showDialog<void>(
@@ -31,6 +32,22 @@ void showArtistMenu(BuildContext context) {
               const ContactPage(),
               Scheme.tertiary,
               Icons.contact_support,
+            ),
+            
+            // admins only
+            FutureBuilder<bool>(
+              future: AuthScope.of(context).isAdmin(),
+              builder: (context, snapshot) {
+                if (snapshot.data != true) return const SizedBox.shrink();
+                return _artistPageButton(
+                  context,
+                  dialogContext,
+                  'Artist Requests',
+                  const ArtistRequestsPage(),
+                  Scheme.primary,
+                  Icons.how_to_reg,
+                );
+              },
             ),
           ],
         ),
