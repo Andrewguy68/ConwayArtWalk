@@ -63,8 +63,9 @@ class _EventPageState extends State<EventPage> {
       padding: const EdgeInsets.fromLTRB(24, 12, 24, 2),
       child: Text(
         name,
-        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-          fontSize: 28,
+        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+          fontSize:22,
+          fontWeight: FontWeight.bold,
           color: Colors.white,
         ),
       ),
@@ -77,6 +78,7 @@ class _EventPageState extends State<EventPage> {
       padding: const EdgeInsets.fromLTRB(32, 4, 24, 4),
       child: Text.rich(
         TextSpan(
+          style: const TextStyle(color: Colors.white),
           children: [
             const TextSpan(text: '• '),
             if (time != null)
