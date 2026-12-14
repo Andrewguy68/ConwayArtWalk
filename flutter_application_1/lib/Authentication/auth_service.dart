@@ -35,7 +35,12 @@ class AuthService {
     );
     final user = cred.user!;
 
-    if (!await isApprovedArtist(user)) { // check if the user is an approved artist
+    // check if the user is an approved artist
+    if (!await isApprovedArtist(user)) { 
+      
+      // request the admins
+      await requestArtistAccess(user);
+
       await _auth.signOut();
       throw const ArtistNotApprovedException();
     }
@@ -92,11 +97,30 @@ class AuthService {
         .get();
     return approval.exists;
   }
+
+  // leaves a pending request for admins to review, only if there isn't one yet
+  Future<void> requestArtistAccess(User user) async {
+    final email = user.email;
+    if (user.isAnonymous || email == null) return;
+    final id = toEmail(email);
+    final ref = _db.collection('artist_requests').doc(id);
+    try {
+      final existing = await ref.get();
+      if (existing.exists) return; // already pending, approved or denied
+      await ref.set({
+        'email': id,
+        'requestedAt': FieldValue.serverTimestamp(),
+        'status': 'pending',
+      });
+    } catch (_) {
+      // failing to leave a request shouldn't break sign up or login
+    }
+  }
 }
 
 String authErrorMessage(Object error) {
   if (error is ArtistNotApprovedException) {
-    return 'This email is not approved for an artist account.';  //extra error message for unapproved artist accounts
+    return 'Your request was sent. An admin needs to approve this email before you can log in.';
   }
   if (error is FirebaseAuthException) {
     switch (error.code) {
@@ -119,7 +143,12 @@ String authErrorMessage(Object error) {
       case 'operation-not-allowed':
         return 'Email/password sign-in is not enabled for this project.';
       default:
-        return 'Authentication failed (${error.code}:${error.message}). Please try again.';
+        // the phone couldn't verify Google's certificate, usually a network that filters secure traffic
+        if (error.message?.contains('CertPathValidatorException') == true) {
+          return 'Your network is blocking a secure connection. Try mobile data or a different Wi-Fi network.';
+        }
+      return 'Authentication failed. Please try again.';
+    }
   }
   }
   if (error is FirebaseException) {

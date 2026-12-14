@@ -94,3 +94,12 @@ Acceptance of the contract ** Please type your name below if you agree to the co
 3. Athena Ramsey
 
 4. Natalia Castaneda
+
+
+
+
+![A screenshot of the main page of the Conway Art Walk app.](readme-screenshots\1000000041.png)
+![A screenshot of the map page of the Conway Art Walk app. The map has color-coded pins.](readme-screenshots\1000000042.png)
+![A screenshot of the event page of the Conway Art Walk app.](readme-screenshots\1000000043.png)
+![A screenshot of the about page of the Conway Art Walk app.](readme-screenshots\1000000044.png)
+![A screenshot of the artist page of the Conway Art Walk app.](readme-screenshots\1000000045.png)
