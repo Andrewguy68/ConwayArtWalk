@@ -150,7 +150,6 @@ String authErrorMessage(Object error) {
       return 'Authentication failed. Please try again.';
     }
   }
-  }
   if (error is FirebaseException) {
     return 'Could not reach the server. Please try again.';
   }

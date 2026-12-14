@@ -11,7 +11,6 @@ import 'package:flutter_application_1/Authentication/auth_service.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_application_1/pages/add_pin.dart';
-import 'package:flutter_application_1/Widgets/app_title.dart';
 
 class MapSetup extends StatefulWidget {
   const MapSetup({super.key});
@@ -207,7 +206,6 @@ class _MapSetupState extends State<MapSetup> {
   // pops up the details when a pin is tapped
     // pops up the details when a pin is tapped
   Future<void> _showPinDetails(Pin pin) async {
-    if (_showTapHint) setState(() => _showTapHint = false);
     final textTheme = Theme.of(context).textTheme;
     // only admins get the remove button
     final isAdmin = await _isAdminFuture;
@@ -307,31 +305,6 @@ class _MapSetupState extends State<MapSetup> {
     }
   }
 
-  Widget _tapHint() {
-    return Material(
-      color: Colors.black87,
-      elevation: 4,
-      borderRadius: BorderRadius.circular(24),
-      child: Padding(
-        padding: const EdgeInsets.only(left: 16, right: 4),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              'Tap a pin to see details',
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: Colors.white),
-            ),
-            IconButton(
-              icon: const Icon(Icons.close, color: Colors.white, size: 20),
-              tooltip: 'Dismiss',
-              onPressed: () => setState(() => _showTapHint = false),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   // row of widgets to adjust visibility
   Widget _filterBar() {
     const labels = {
@@ -357,7 +330,7 @@ class _MapSetupState extends State<MapSetup> {
         ),
         for (final entry in labels.entries)
           FilterChip(
-            label: Text(entry.value, style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: Colors.white)),
+            label: Text(entry.value, style: Theme.of(context).textTheme.bodyLarge),
             backgroundColor: labelColors[entry.key],
             selectedColor: labelColors[entry.key],
             selected: _visibleTypes.contains(entry.key),
@@ -379,8 +352,6 @@ class _MapSetupState extends State<MapSetup> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const AppTitle(),
-        centerTitle: true,
         actions: [
           // only admins see the add pin button, and not while placing a pin
           FutureBuilder<bool>(
@@ -428,13 +399,6 @@ class _MapSetupState extends State<MapSetup> {
                 child: _placing ? _placementBanner() : _filterBar(),
               ),
               // the crosshair and the confirm button only show while placing a pin
-              if (_showTapHint && !_placing && pins.isNotEmpty)
-                Positioned(
-                  bottom: 24,
-                  left: 16,
-                  right: 88,
-                  child: Center(child: _tapHint()),
-                ),
               if (_placing) _crosshair(),
               if (_placing)
                 Positioned(

@@ -78,8 +78,10 @@ If any member is deemed by the majority of the group as a hinderence, and no oth
 - Member Paragraph
 
 1. Drew Williams - After a brief discussion with my group, the role I have been assigned is the task manager. As the task manager, I will strive to maintain steady progress and ensure consistent communication between all members. I will pay close attention to the time, work, and effort going into the project by each member and work to support/assist in places that I deem unsatisfactory. But at the same time, I will strive to understand and provide grace to each member because I understand that people are busy and have other responsibilities outside of this class. That being said, if it does become a problem that starts affecting the rest of the group, I will do my best to resolve it within the group or resort to the proper cases listed above. I will also maintain a positive outlook and attitude throughout this project, because it is vital to get along with the people you work with.
+Final contributions: I managed the team's tasks and deadlines as task manager. In the app, I built the authentication structure (guest sign-in, login, and the screen that sends each person to the right place after they sign in), the artist area (artist home, menu, and button styles), the app-wide text theme with our custom fonts, the survey pop-up and survey button on the map, and the navigation menu on every page. I prototyped the QR code scanner for stamps and removed it after A/B testing showed stamps do not work for guests, and I made the style changes that came out of A/B testing.
 
 2. David Krause - I will be managing the Unit Tests as well as being the Integration Tester. I will make sure that myself and my teammates are including unit tests for their code/logic to make sure we can identify a problem more efficiently if one were to arise. Being the Integration Tester, I will handle a lot of the Firebase backend as well as making sure that everyone understands how Firebase works in tandem with our front end and logic. My role in the app for the Conway Art Walk will mostly involve working with Firebase and making sure that integration between Flutter and Firebase is smooth. 
+Final
 
 3. Athena Ramsey - I will be responsible for overseeing the Beta Testing phase of the project and ensuring that beta testing is done in a timely manner. I will handle much of the internal logic throughout the project; organizing classes and methods and making sure that each component of the code interacts with the others as anticipated, and communicate to solve issues if it does not. I am also responsible for making sure that, should another team member require certain information to be accessible to them throughout the project, that I create methods to get them that information within a timely manner.
 
@@ -95,8 +97,20 @@ Acceptance of the contract ** Please type your name below if you agree to the co
 
 4. Natalia Castaneda
 
+Conway Art Walk App (version 3.0): 
+is a flutter mobile app for the Conway Art Walk, a free first friday arts festival in downtown Conway, Arkansas, run by create conway. visitors use it to find booths, live music, and accessibility spots on an interactive map, see the event schedule, and learn about the Art Walk. Arpproved artists  and Art Walk staff get their own logins. Art Walk staf can add and remove map pins from inside the app. 
 
-
+Features:
+Interactive map built with flutter_map and OpenStreetMap tiles. Pins load live from Firestore, are color-coded by type (booth, music, accessibility), and can be filtered with the buttons at the top of the map.
+Layered pins. Each pin can be set to show only when zoomed in or only when zoomed out, so about 100 pins never crowd the map at once. Area pins (like Creative Cove) draw as rectangles that follow the street.
+Pin details. Tap a pin to see its name, description, booth number, and for music, the start and end times.
+Guest access. Visitors open the map with one tap and no account (anonymous Firebase sign-in).
+Artist accounts. Sign-up works only for emails an admin has added to the approved list, so only real Art Walk artists can create accounts. Approved artists get their own area.
+Admin tools. Admins (a Firebase custom claim) get buttons on the map to add a pin by choosing its location, type, and zoom visibility, and to delete a pin.
+Events page styled after the official Art Walk schedule flyer.
+About page with the Art Walk's description, address, hours, email, phone, and Instagram and Facebook buttons. The information is read from Firestore (config/about), with built-in defaults if it cannot be loaded.
+Survey. A feedback survey pops up when the map opens, and a button on the map reopens it.
+Light and dark themes and Art Walk branding (logo, colors, and custom fonts).
 
 ![A screenshot of the main page of the Conway Art Walk app.](readme-screenshots\1000000041.png)
 ![A screenshot of the map page of the Conway Art Walk app. The map has color-coded pins.](readme-screenshots\1000000042.png)
