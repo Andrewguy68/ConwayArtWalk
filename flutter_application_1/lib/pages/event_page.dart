@@ -66,7 +66,7 @@ class _EventPageState extends State<EventPage> {
                 const MainMenu(),
                 Icons.abc,
                 closePopupFirst: true,
-                colorScheme: Scheme.tertiary,
+                colorScheme: Scheme.secondary,
               ),
             ],
           ),
