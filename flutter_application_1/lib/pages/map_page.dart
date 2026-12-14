@@ -35,6 +35,7 @@ class _MapSetupState extends State<MapSetup> {
 
   // true while an admin is choosing where a new pin goes
   bool _placing = false;
+  bool _showSurveyHint = true;
 
   @override
   // https://api.flutter.dev/flutter/scheduler/SchedulerBinding/addPostFrameCallback.html 
@@ -318,6 +319,15 @@ class _MapSetupState extends State<MapSetup> {
     return Wrap(
       spacing: 8,
       children: [
+        Chip(
+          label: Text(
+            'Accessibility',
+            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                  color: Colors.white,
+                ),
+          ),
+          backgroundColor: Colors.blue,
+        ),
         for (final entry in labels.entries)
           FilterChip(
             label: Text(entry.value, style: Theme.of(context).textTheme.bodyLarge),
@@ -409,12 +419,49 @@ class _MapSetupState extends State<MapSetup> {
       ),
       floatingActionButton: _placing
           ? null
-          : FloatingActionButton(
-              onPressed: _showSurvey,
-              tooltip: 'Please take our survey!',
-              backgroundColor: Theme.of(context).colorScheme.primary,
-              child: const Icon(Icons.question_answer),
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (_showSurveyHint) ...[
+                  Material(
+                    elevation: 2,
+                    borderRadius: BorderRadius.circular(8),
+                    color: Theme.of(context).colorScheme.surface,
+                    child: Padding(
+                      padding: const EdgeInsets.only(
+                        left: 12,
+                        top: 4,
+                        bottom: 4,
+                        right: 4,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            'Take our survey!',
+                            style: Theme.of(context).textTheme.bodyMedium,
+                          ),
+                          IconButton(
+                            onPressed: () =>
+                                setState(() => _showSurveyHint = false),
+                            tooltip: 'Dismiss',
+                            icon: const Icon(Icons.close, size: 18),
+                            visualDensity: VisualDensity.compact,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                ],
+                FloatingActionButton(
+                  onPressed: _showSurvey,
+                  tooltip: 'Please take our survey!',
+                  backgroundColor: Theme.of(context).colorScheme.primary,
+                  child: const Icon(Icons.question_answer),
+                ),
+              ],
             ),
     );
   }
-}
+}
