@@ -162,6 +162,13 @@ class _EventPageState extends State<EventPage> {
                   _event('Dalton Linn Photo Booth'),
                   _event('Crystal Bridges Mobile Art Lab'),
 
+                  _section('The Studio Downtown', const Color(0xFFffb809), textColor: Colors.black),
+                  _venue('Inside the Studio'),
+                  _event('Exhibiting Artists\' Booths'),
+                  _event('Conway Symphony Orchestra Holiday Strings Performance'),
+                  _event('Henna by Ren'),
+                  _venue('Nabholz Room'),
+                  _event('Gratitude Tree'),
                 ],
               ),
             ),
