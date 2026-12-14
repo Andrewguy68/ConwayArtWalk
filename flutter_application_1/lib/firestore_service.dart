@@ -100,7 +100,7 @@ class FirestoreService {
       db.collection('approved_artists').doc(email),
       {
         'approvedAt': FieldValue.serverTimestamp(),
-        if (approvedBy != null) 'approvedBy': approvedBy,
+        'approvedBy': ?approvedBy,
       },
       SetOptions(merge: true),
     );
