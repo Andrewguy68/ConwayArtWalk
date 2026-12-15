@@ -3,9 +3,15 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // true only for signed-in users with the admin custom claim
+    // true with the old admin claim, or when the users document says isAdmin: true
     function isAdmin() {
-      return request.auth != null && request.auth.token.admin == true;
+      return request.auth != null && (
+        request.auth.token.get('admin', false) == true
+        || (
+          exists(/databases/$(database)/documents/users/$(request.auth.uid))
+          && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('isAdmin', false) == true
+        )
+      );
     }
 
     // pins on map, anyone can read, only admins can change them
@@ -20,6 +26,13 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // The about page info is public, but only admins can edit it.
+    // Delete this block if the about page should only ever show its defaults.
+    match /config/about {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
     // unique visitor counter, one doc per anonymous user
     match /visitors/{uid} {
       allow create: if request.auth != null
@@ -30,26 +43,35 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
-    // users can create only their own basic profile during signup
+    // one document per account, created by the app
     match /users/{uid} {
+      // people can read their own document, admins can read any
+      allow read: if request.auth != null && (request.auth.uid == uid || isAdmin());
+
+      // people can only create their own document, and never as an admin
       allow create: if request.auth != null
                     && request.auth.uid == uid
-                    && request.resource.data.keys().hasOnly(['email', 'createdAt'])
+                    && request.resource.data.keys().hasOnly(['email', 'createdAt', 'isAdmin'])
+                    && request.resource.data.keys().hasAll(['email', 'createdAt'])
                     && request.resource.data.email is string
-                    && request.resource.data.createdAt == request.time;
+                    && request.resource.data.createdAt == request.time
+                    && request.resource.data.get('isAdmin', false) == false;
+
+      // nobody edits their own document, only admins (or you in the console)
+      allow update, delete: if isAdmin();
     }
 
     // Each approved artist can check only their own lower-case email document.
     // Admins manage the allowlist; artists cannot add or change approvals.
     match /approved_artists/{email} {
-      allow get: if isAdmin()
-                 || (request.auth != null
-                     && request.auth.token.email == email);
+      // the cheap own-email check goes first, so isAdmin() only runs when needed
+      allow get: if (request.auth != null && request.auth.token.email == email)
+                 || isAdmin();
       allow list: if isAdmin();
       allow create, update, delete: if isAdmin();
     }
 
-        // people who signed up as artists leave a request here for admins to review
+    // people who signed up as artists leave a request here for admins to review
     match /artist_requests/{email} {
       // a person can only create their own request, as pending, with exactly these fields
       allow create: if request.auth != null
@@ -60,8 +82,8 @@ service cloud.firestore {
                     && request.resource.data.status == 'pending'
                     && request.resource.data.requestedAt == request.time;
       // a person can check their own request, admins can read and list all of them
-      allow get: if isAdmin()
-                 || (request.auth != null && request.auth.token.email == email);
+      allow get: if (request.auth != null && request.auth.token.email == email)
+                 || isAdmin();
       allow list: if isAdmin();
       // only admins can approve, deny or remove
       allow update, delete: if isAdmin();
